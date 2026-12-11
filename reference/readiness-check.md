@@ -7,12 +7,13 @@ Open the files and check them. Do not rely on your memory of creating them in ea
 | Item | Check | If it fails |
 |---|---|---|
 | Design documents | Overview, requirements, and design documents exist and are not empty. | Step 3 |
-| CLAUDE.md | Required sections exist, the 기본 원칙 section matches the template word for word, and the 작업 분담 section is filled. | Steps 4, 6 |
-| Plan | A plan exists in `docs/superpowers/plans/` with a first unit. | Step 5 |
+| Shared instructions | CLAUDE.md references AGENTS.md; AGENTS.md required sections exist, the 기본 원칙 section matches the template word for word, and the 작업 분담 section is filled. | Steps 4, 6 |
+| Plan | A plan exists in `docs/superpowers/plans/` with a first unit and Claude approval without unresolved blocking findings. | Step 5 |
 | Plan values | Any value the plan set that is missing from the step 3 documents and changes behavior or external formats was confirmed by the user or is `(미정)`. | Step 5 |
-| Agents | An implementer and a verifier exist, and their frontmatter has `name`, `description`, `model`, `effort`, and `tools`. The verifier's `tools` has no `Write` or `Edit`. | Step 6 |
-| Unit markers | Every unit in the plan has an owner and an intensity. | Step 6 |
-| API docs | If the user chose generation, CLAUDE.md has the command, and for JavaScript `package.json` has the `docs` script. | Step 4 |
+| Agents | All five Claude agents in step 6 exist, and their frontmatter has `name`, `description`, `model`, `effort`, and `tools`. The verifier's `tools` has no `Write` or `Edit`. | Step 6 |
+| Automatic handoff | AGENTS.md includes the coordinator and automatic dispatch instructions from `reference/auto-handoff.md`; the target Orca session can load its orchestration guide. | Step 6 |
+| Unit markers | Every unit in the plan has an implementation owner, Claude test and verification owners, and an intensity; complex units have a reason. | Step 6 |
+| API docs | If the user chose generation, AGENTS.md has the command, and for JavaScript `package.json` has the `docs` script. | Step 4 |
 | No implementation | This session created no implementation code. | Stop and report |
 
 If something fails, return to that step. These two items only notify the user and do not block:
@@ -29,7 +30,7 @@ When the checklist passes, show the following in order and end. Do not start imp
 The user runs these in the target folder. List only paths created in this run in `git add`.
 
 ```bash
-git add README.md CLAUDE.md docs .claude/agents
+git add README.md AGENTS.md CLAUDE.md docs .claude/agents
 ```
 
 ```bash
@@ -55,15 +56,14 @@ Say this in Korean:
 Fill in the real path and unit name.
 
 ```text
-CLAUDE.md를 따른다. <계획 파일 경로>의 <첫 단위 이름>부터 구현한다.
-단위마다 계획에 표시된 담당에게 맡기고 verifier로 검증한다.
-superpowers:subagent-driven-development를 쓰되, 프로젝트 규칙과 다르면 프로젝트 규칙을 따른다.
+AGENTS.md를 따른다. <계획 파일 경로>의 <첫 단위 이름>부터 진행한다.
+Claude test-writer가 테스트를 작성하고 예상 실패를 확인한 뒤 계획의 구현 담당자가 구현한다.
+각 단위는 Claude verifier, 단계 전체는 Claude final-reviewer에게 검증받는다.
+시작 세션이 조정자로서 Orca orchestration으로 codex·claude 작업자를 자동 호출하고 결과 알림으로 이어 간다. 작업자는 조정자에게 결과를 반환한다.
 ```
-
-If `superpowers:subagent-driven-development` is not in the session's skill list, drop the third line.
 
 If the user chose API doc generation and the Stop hook is not registered yet, add this line:
 
 ```text
-첫 소스 파일을 만든 뒤 `.claude/settings.json`에 `<문서 생성 명령>`을 Stop 훅으로 등록할지 사용자에게 묻는다. 기존 설정은 지우지 않고 합친다.
+Codex는 소스 변경 뒤 `<문서 생성 명령>`을 직접 실행한다. Claude에서는 첫 소스 파일을 만든 뒤 `.claude/settings.json`에 `<문서 생성 명령>`을 Stop 훅으로 등록할지 사용자에게 묻는다. 기존 설정은 지우지 않고 합친다.
 ```

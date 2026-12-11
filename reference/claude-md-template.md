@@ -1,13 +1,19 @@
-# Step 4: CLAUDE.md
+# Step 4: Shared project instructions
 
-Create `CLAUDE.md` at the target project root.
+Create `AGENTS.md` at the target project root as the single source of shared rules. Create `CLAUDE.md` with the content below so Claude also loads those rules:
+
+```markdown
+@AGENTS.md
+```
+
+Apply the existing-file rules to each file separately. If CLAUDE.md already has rules, show conflicts before adding the reference; do not silently move or delete its rules. Codex reads AGENTS.md, and Claude must follow the referenced file.
 It is loaded in every session, so keep it to about 80 lines. Move long content to documents and write only the path.
 
 ## First: offer a session break
 
-If this session just finished step 3, say the line below before writing CLAUDE.md, then end your turn.
+If this session just finished step 3, say the line below before writing the instruction files, then end your turn.
 
-> 설계가 끝났습니다. 대화가 길어졌다면 프로젝트 폴더에서 새 세션을 열고 `/project-prep`을 부르면 여기서 이어집니다. 이 세션에서 계속할까요?
+> 설계가 끝났습니다. 대화가 길어졌다면 프로젝트 폴더에서 새 세션을 열고 Claude에서는 `/project-prep`, Codex에서는 `$project-prep`을 부르면 여기서 이어집니다. 이 세션에서 계속할까요?
 
 The design conversation is re-read by every later request, so tell the user where they can cut it. This is not forced, and you ask only once.
 If the user says to continue, go on below. If step 3 finished before this session, skip this section.
@@ -23,10 +29,10 @@ If the user says to continue, go on below. If step 3 finished before this sessio
 - Read `reference/api-docs.md` and ask its question in the same message. Its answer fills 문서 생성 and the API-doc lines of 문서화.
 - Leave the 작업 분담 section as a heading and a placeholder line. Step 6 fills it.
 
-## When CLAUDE.md already exists
+## When AGENTS.md or CLAUDE.md already exists
 
 Do not overwrite it. Compare it with the template, show only the missing sections, and append only the sections the user approves.
-Exception: always append missing required sections and the 배운 점 line without asking, and show what you appended. If an existing section covers a required one under another name, ask once whether it counts instead of appending a duplicate.
+The required sections belong in AGENTS.md only; CLAUDE.md needs the reference, not a duplicate template. Show missing sections and the 배운 점 line and obtain approval before appending them. If an existing section covers a required one under another name, ask once whether it counts instead of appending a duplicate.
 Do not append a line that conflicts with an existing rule. Report the conflict instead.
 
 ## Template
@@ -83,12 +89,13 @@ Do not append a line that conflicts with an existing rule. Report the conflict i
 
 ## 토큰과 속도
 - 학습, 설계, 구현처럼 작업의 성격이 바뀌거나 구현 단계가 바뀌면 새 세션에서 시작한다. 이어 갈 내용은 문서와 커밋에 남긴다.
-- 에이전트의 기본은 sonnet, 중간 강도이다. 틀렸을 때 비용이 큰 단위만 호출할 때 `model: opus`, `effort: high`를 지정한다.
+- Codex는 현재 세션 설정으로 자료 조사, 계획 초안, 일반 구현을 맡는다. Claude 모델 설정을 Codex에 적용하지 않는다.
+- Claude는 테스트 작성과 계획·코드 검증을 맡고, 복잡한 로직과 최종 검증은 강한 모델로 맡긴다.
 - 단계가 끝나면 `final-reviewer`로 전체 리뷰를 한 번 돌린다. 이 리뷰는 낮추지 않는다.
 - 고의 결함 검사는 `verifier`만 한다. 무작위 검사는 1,000건을 넘기지 않는다.
 - 에이전트 보고는 문제와 결론만 20줄 이내로 받는다. 긴 근거는 꼭 필요할 때만 저장소 밖 단위별 파일에 이어 쓴다.
 - Critical과 Important는 그 단위 안에서 고친다. Minor는 모아서 단계 끝에 한 번에 고친다.
 - 큰 문서는 전체를 읽지 않는다. 필요한 절이나 값만 찾아 담당에게 넘긴다.
-- 파일이 겹치지 않는 단위는 병렬로 돌린다.
+- 파일과 의존성이 겹치지 않는 단위만 병렬로 돌린다. 같은 단위의 테스트 작성 → 구현 → 검증은 순서를 지킨다.
 - 검증은 테스트 개수가 아니라 명령의 종료 코드로 확인한다. 파이프로 종료 코드를 가리지 않고, `git add` 같은 명령의 오류를 숨기지 않는다.
 ````

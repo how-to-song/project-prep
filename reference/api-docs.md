@@ -11,8 +11,8 @@ Ask in the same message as the automation-scope question:
 
 - JavaScript project: suggest `jsdoc-to-markdown` with JSDoc.
 - Other languages: suggest the language's common tool as a proposal. Use it only if the user picks it, and follow the same order below with that tool's commands.
-- Not decided, or TypeScript without a chosen tool: write `(미정)` in CLAUDE.md and skip the rest.
-- The user declines: delete these CLAUDE.md template lines: 문서 생성 in 명령어, and the 문서 주석 and `{{API 문서 경로}}` lines in 문서화. Keep the design-document line.
+- Not decided, or TypeScript without a chosen tool: write `(미정)` in AGENTS.md and skip the rest.
+- The user declines: delete these AGENTS.md template lines: 문서 생성 in 명령어, and the 문서 주석 and `{{API 문서 경로}}` lines in 문서화. Keep the design-document line.
 
 ## JavaScript with jsdoc-to-markdown
 
@@ -33,9 +33,11 @@ Ask in the same message as the automation-scope question:
    "docs": "jsdoc2md \"<소스 폴더>/**/*.js\" > docs/api.md"
    ```
 
-4. Fill the CLAUDE.md template: `npm run docs` for 문서 생성, JSDoc for the doc-comment format, and `docs/api.md` for the generated path.
+4. Fill the AGENTS.md template: `npm run docs` for 문서 생성, JSDoc for the doc-comment format, and `docs/api.md` for the generated path.
 
 ## Stop hook
+
+The Stop hook below is Claude-only. Codex runs the document generation command explicitly after source changes; do not assume Claude hooks run in Codex.
 
 A Stop hook runs the generation command at the end of every turn, so the file never goes stale and nobody has to remember it.
 The generator fails when no source file matches, so do not register the hook during prep.
